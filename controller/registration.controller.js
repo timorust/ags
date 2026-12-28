@@ -43,13 +43,3 @@ export const createRegistration = async (req, res) => {
         res.status(500).json({ error: "Internal server error" });
     }
 };
-
-export const getRegistrations = async (req, res) => {
-    try {
-        const registrations = await Registration.find();
-        res.status(200).json(registrations);
-    } catch (error) {
-        console.error("Error fetching registrations:", error);
-        res.status(500).json({ error: "Internal server error" });
-    }
-};
