@@ -3,15 +3,17 @@ import { useForm } from 'react-hook-form'
 import axios from 'axios'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../context/AuthProvider'
 
 
 function Login() {
 
 	const { t } = useTranslation()
+	const [, setAuthUser] = useAuth()
 	const {
 		register,
 		handleSubmit,
-		formState: { errors },
+		formState: { errors, isSubmitting },
 	} = useForm()
 
 	const onSubmit = async data => {
@@ -19,26 +21,14 @@ function Login() {
 			email: data.email,
 			password: data.password,
 		}
-		await axios
-			.post('/user/login', userInfo)
-			.then(res => {
-				console.log(res.data)
-				if (res.data) {
-					toast.success('Login Successfully')
-					document.getElementById('my_modal_3').close()
-					setTimeout(() => {
-						window.location.reload()
-						localStorage.setItem('Users', JSON.stringify(res.data.user))
-					}, 1000)
-				}
-			})
-			.catch(err => {
-				if (err.response) {
-					console.log(err)
-					toast.error('Error: ' + err.response.data.message)
-					setTimeout(() => { }, 2000)
-				}
-			})
+		try {
+			const { data } = await axios.post('/user/login', userInfo)
+			document.getElementById('my_modal_3')?.close()
+			setAuthUser(data.user)
+			toast.success(t('Login Successfully'))
+		} catch (error) {
+			toast.error(t(error.response?.data?.message || 'Unable to sign in. Please try again.'))
+		}
 	}
 	return (
 		<div>
@@ -61,6 +51,7 @@ function Login() {
 							<br />
 							<input
 								type='email'
+								autoComplete='username'
 								placeholder={t('Enter your email')}
 								className='w-80 px-3 py-1 border rounded-md outline-none dark:bg-slate-900 dark:text-white'
 								{...register('email', { required: true })}
@@ -79,6 +70,7 @@ function Login() {
 							<br />
 							<input
 								type='password'
+								autoComplete='current-password'
 								placeholder={t('Enter your password')}
 								className='w-80 px-3 py-1 border rounded-md outline-none dark:bg-slate-900 dark:text-white'
 								{...register('password', { required: true })}
@@ -93,7 +85,7 @@ function Login() {
 
 						{/* Button */}
 						<div className='flex justify-around mt-6'>
-							<button className='bg-pink-500 text-white rounded-md px-3 py-1 hover:bg-pink-700 duration-200'>
+							<button type='submit' disabled={isSubmitting} className='bg-pink-500 text-white rounded-md px-3 py-1 hover:bg-pink-700 duration-200'>
 								{t('Login')}
 							</button>
 							<p>

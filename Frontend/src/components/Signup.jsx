@@ -1,15 +1,16 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import Login from './Login'
 import { useForm } from 'react-hook-form'
 import axios from 'axios'
 import toast from 'react-hot-toast'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../context/AuthProvider'
 
 
 function Signup() {
 	const { t } = useTranslation()
+	const [, setAuthUser] = useAuth()
 
 	const location = useLocation()
 	const navigate = useNavigate()
@@ -17,7 +18,7 @@ function Signup() {
 	const {
 		register,
 		handleSubmit,
-		formState: { errors },
+		formState: { errors, isSubmitting },
 	} = useForm()
 
 	const onSubmit = async data => {
@@ -26,22 +27,14 @@ function Signup() {
 			email: data.email,
 			password: data.password,
 		}
-		await axios
-			.post('/user/signup', userInfo)
-			.then(res => {
-				console.log(res.data)
-				if (res.data) {
-					toast.success('Sign up Successfully')
-					navigate(from, { replace: true })
-				}
-				localStorage.setItem('Users', JSON.stringify(res.data.user))
-			})
-			.catch(err => {
-				if (err.response) {
-					console.log(err)
-					toast.error('Error: ' + err.response.data.message)
-				}
-			})
+		try {
+			const { data } = await axios.post('/user/signup', userInfo)
+			setAuthUser(data.user)
+			toast.success(t('Sign up Successfully'))
+			navigate(from, { replace: true })
+		} catch (error) {
+			toast.error(t(error.response?.data?.message || 'Unable to sign up. Please try again.'))
+		}
 	}
 	return (
 		<>
@@ -64,6 +57,7 @@ function Signup() {
 								<br />
 								<input
 									type='text'
+									autoComplete='name'
 									placeholder={t('Enter your fullname')}
 									className='w-80 px-3 py-1 border rounded-md outline-none  dark:bg-slate-900 dark:text-white'
 									{...register('fullname', { required: true })}
@@ -81,6 +75,7 @@ function Signup() {
 								<br />
 								<input
 									type='email'
+									autoComplete='username'
 									placeholder={t('Enter your email')}
 									className='w-80 px-3 py-1 border rounded-md outline-none  dark:bg-slate-900 dark:text-white'
 									{...register('email', { required: true })}
@@ -97,26 +92,30 @@ function Signup() {
 								<span>{t('Password')}</span>
 								<br />
 								<input
-									type='text'
+									type='password'
+									autoComplete='new-password'
 									placeholder={t('Enter your password')}
 									className='w-80 px-3 py-1 border rounded-md outline-none  dark:bg-slate-900 dark:text-white'
-									{...register('password', { required: true })}
+									aria-describedby='signup-password-help'
+									{...register('password', { required: true, minLength: 12 })}
 								/>
 								<br />
+								<p id='signup-password-help' className='text-sm'>{t('Use at least 12 characters for the password')}</p>
 								{errors.password && (
 									<span className='text-sm text-red-500'>
-										{t('This field is required')}
+										{t(errors.password.type === 'minLength' ? 'Password is too short' : 'This field is required')}
 									</span>
 								)}
 							</div>
 							{/* Button */}
 							<div className='flex justify-around mt-4'>
-								<button className='bg-pink-500 text-white rounded-md px-3 py-1 hover:bg-pink-700 duration-200'>
+								<button type='submit' disabled={isSubmitting} className='bg-pink-500 text-white rounded-md px-3 py-1 hover:bg-pink-700 duration-200'>
 									{t('Sign up')}
 								</button>
 								<p className='text-xl'>
 									{t('Have account')}?{' '}
 									<button
+										type='button'
 										className='underline text-blue-500 cursor-pointer'
 										onClick={() =>
 											document.getElementById('my_modal_3').showModal()
@@ -124,7 +123,6 @@ function Signup() {
 									>
 										{t('Login')}
 									</button>
-									<Login />
 								</p>
 							</div>
 						</form>
