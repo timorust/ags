@@ -7,12 +7,14 @@ import path from "path"
 import { fileURLToPath } from 'url'
 import cors from "cors"
 import paymentRoutes from "./route/payment.route.js"
+import { handleStripeWebhook } from "./controller/payment.controller.js"
 
 // Resolving dirname for ES Module
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const app = express()
+app.post("/payment/webhook", express.raw({ type: "application/json" }), handleStripeWebhook)
 app.use(express.json())
 
 // Configure CORS

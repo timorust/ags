@@ -48,6 +48,9 @@ export const createCheckoutSession = async conference => {
   if (!baseUrl) {
     throw new Error("APP_BASE_URL is missing")
   }
+  if (!process.env.STRIPE_WEBHOOK_SECRET) {
+    throw new Error("STRIPE_WEBHOOK_SECRET is missing")
+  }
 
   const origin = new URL(baseUrl).origin
   const conferenceId = conference._id.toString()
@@ -70,6 +73,7 @@ export const createCheckoutSession = async conference => {
     client_reference_id: conferenceId,
     metadata: {
       conferenceId,
+      purpose: "conference_registration",
     },
     success_url:
       `${origin}/meeting?session_id={CHECKOUT_SESSION_ID}`,
@@ -79,4 +83,8 @@ export const createCheckoutSession = async conference => {
 
 export const retrieveCheckoutSession = async sessionId => {
   return stripe.checkout.sessions.retrieve(sessionId)
+}
+
+export const verifyCheckoutEvent = (body, signature) => {
+  return stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET)
 }
