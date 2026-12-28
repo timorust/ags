@@ -12,7 +12,7 @@ import SiteSearchForm from './SiteSearchForm'
 
 function Navbar() {
   const { t } = useTranslation()
-  const [authUser, setAuthUser] = useAuth()
+  const [authUser] = useAuth()
   const [theme, setTheme] = useState(
     localStorage.getItem('theme') ? localStorage.getItem('theme') : 'light'
   )
@@ -216,14 +216,15 @@ function Navbar() {
               <Logout />
             ) : (
               <div className=''>
-                <a
+                <button
+                  type='button'
                   className='bg-green-500 text-white px-3 py-2 rounded-md hover:bg-green-700 duration-500 cursor-pointer'
                   onClick={() =>
                     document.getElementById('my_modal_3').showModal()
                   }
                 >
                   {t('Login')}
-                </a>
+                </button>
 
 
                 <Login />

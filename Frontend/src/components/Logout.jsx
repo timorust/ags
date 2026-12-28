@@ -1,30 +1,30 @@
 import { useAuth } from '../context/AuthProvider'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
+import { useState } from 'react'
 
 function Logout() {
 	const { t } = useTranslation()
-	const [authUser, setAuthUser] = useAuth()
-	const handleLogout = () => {
+	const [, setAuthUser] = useAuth()
+	const [isSubmitting, setIsSubmitting] = useState(false)
+	const handleLogout = async () => {
+		setIsSubmitting(true)
 		try {
-			setAuthUser({
-				...authUser,
-				user: null,
-			})
-			localStorage.removeItem('Users')
-			toast.success('Logout successfully')
-
-			setTimeout(() => {
-				window.location.reload()
-			}, 3000)
-		} catch (error) {
-			toast.error('Error: ' + error)
-			setTimeout(() => { }, 2000)
+			const response = await fetch('/user/logout', { method: 'POST' })
+			if (!response.ok) throw new Error('Logout failed')
+			setAuthUser(null)
+			toast.success(t('Logout successfully'))
+		} catch {
+			toast.error(t('Unable to sign out. Please try again.'))
+		} finally {
+			setIsSubmitting(false)
 		}
 	}
 	return (
 		<div>
 			<button
+				type='button'
+				disabled={isSubmitting}
 				className='
       px-3 py-2 
       bg-pink-500 
