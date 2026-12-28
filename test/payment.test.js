@@ -4,6 +4,10 @@ import Stripe from "stripe"
 
 process.env.REACT_STRIPE_SECRET_KEY = "sk_test_localverification"
 process.env.STRIPE_WEBHOOK_SECRET = "whsec_localverification"
+process.env.EMAIL_HOST = "smtp.example.invalid"
+process.env.EMAIL_PORT = "2525"
+process.env.EMAIL_USER = "test@example.invalid"
+process.env.EMAIL_PASS = "test-only"
 
 const { handleStripeWebhook, default: processPayment } = await import("../controller/payment.controller.js")
 const { default: PaidRegistration } = await import("../model/paidRegistration.model.js")
