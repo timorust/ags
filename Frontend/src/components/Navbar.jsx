@@ -7,6 +7,8 @@ import LanguageSwitcher from './LanguageSwitcher'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import banner from '../assets/banner.png'
+import { Search as SearchIcon } from 'lucide-react'
+import SiteSearchForm from './SiteSearchForm'
 
 function Navbar() {
   const { t } = useTranslation()
@@ -120,11 +122,6 @@ function Navbar() {
     </>
   );
 
-  const handleSearch = (query) => { // //שינוי
-    const searchURL = `https://www.google.com/search?q=${query}`;
-    window.open(searchURL, '_blank'); // //שינוי
-  };
-
   return (
     <>
       <div
@@ -180,32 +177,12 @@ function Navbar() {
             <div className='navbar-center hidden lg:flex'>
               <ul className='menu menu-horizontal px-1'>{navItems}</ul>
             </div>
-            <div className='hidden md:block'>
-              <label className=' px-3 py-2 border rounded-md flex items-center gap-2'>
-                <input
-                  type='text'
-                  className='grow outline-none rounded-md px-1 dark:bg-slate-900 dark:text-white'
-                  placeholder='Search'
-                  onKeyDown={(e) => { // //שינוי
-                    if (e.key === 'Enter') { // //שינוי
-                      handleSearch(e.target.value); // //שינוי
-                    }
-                  }}
-                />
-                <svg
-                  xmlns='http://www.w3.org/2000/svg'
-                  viewBox='0 0 16 16'
-                  fill='currentColor'
-                  className='w-4 h-4 opacity-70'
-                >
-                  <path
-                    fillRule='evenodd'
-                    d='M9.965 11.026a5 5 0 1 1 1.06-1.06l2.755 2.754a.75.75 0 1 1-1.06 1.06l-2.755-2.754ZM10.5 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z'
-                    clipRule='evenodd'
-                  />
-                </svg>
-              </label>
+            <div className='hidden w-40 shrink-0 xl:block'>
+              <SiteSearchForm />
             </div>
+            <Link className='btn btn-ghost btn-sm px-2 xl:hidden' to='/search' aria-label={t('Search the site')}>
+              <SearchIcon size={20} aria-hidden='true' />
+            </Link>
             <label className='swap swap-rotate'>
               {/* this hidden checkbox controls the state */}
               <input

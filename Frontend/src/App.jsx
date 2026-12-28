@@ -10,6 +10,7 @@ import About from './components/About'
 import RegisterLecture from './components/RegisterForLecture'
 import DataTable from './components/DataTable'
 import VideoMeeting from './components/VideoMeeting'
+import SiteSearch from './components/SiteSearch'
 
 function App() {
 	const [authUser, setAuthUser] = useAuth()
@@ -35,6 +36,7 @@ function App() {
 						element={<RegisterLecture />}
 					/>
 					<Route path='/meeting' element={<Meetings />} />
+					<Route path='/search' element={<SiteSearch />} />
 					{/* <Route path='/contact' element={<SendEmail />} /> */}
 					<Route path='/about' element={<About />} />
 				</Routes>

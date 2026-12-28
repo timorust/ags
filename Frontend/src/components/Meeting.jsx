@@ -3,10 +3,13 @@ import Cards from './Cards';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
+import { conferenceAnchor } from './siteSearchContent';
 
 function Meeting() {
   const { t } = useTranslation();
   const [conference, setConference] = useState([]);
+  const { hash } = useLocation();
 
   useEffect(() => {
     const getConference = async () => {
@@ -20,6 +23,14 @@ function Meeting() {
     };
     getConference();
   }, []);
+
+  useEffect(() => {
+    if (!hash || conference.length === 0) return;
+    const card = document.getElementById(hash.slice(1));
+    if (!card) return;
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ block: 'start' });
+  }, [conference, hash]);
 
   return (
     <div className="max-w-screen-2xl container mx-auto px-6 md:px-20">
@@ -93,7 +104,7 @@ function Meeting() {
       {/* Conference Cards Section */}
       <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {conference.map(item => (
-          <div className="flex justify-center" key={item.id}>
+          <div className="flex justify-center scroll-mt-24" id={conferenceAnchor(item._id)} tabIndex={-1} key={item._id}>
             <Cards item={item} />
           </div>
         ))}
