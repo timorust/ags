@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { spawnSync } from "node:child_process"
 import Stripe from "stripe"
 
 process.env.REACT_STRIPE_SECRET_KEY = "sk_test_localverification"
@@ -85,4 +86,27 @@ test("reject invalid conference IDs before creating a session", async () => {
   const res = response()
   await processPayment({ body: { conferenceId: "invalid" } }, res)
   assert.equal(res.statusCode, 400)
+})
+
+test("Stripe demo mode refuses a live key", () => {
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", "await import('./utils/stripeUtils.js')"], {
+    encoding: "utf8",
+    env: { ...process.env, STRIPE_DEMO_MODE: "true", STRIPE_DEMO_SECRET_KEY: "invalid_demo_key" },
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /Stripe demo mode requires a Stripe Sandbox key/)
+})
+
+test("Stripe demo mode accepts a Sandbox key and isolates its registrations", () => {
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
+    import assert from 'node:assert/strict'
+    import { stripeDemoMode } from './utils/stripeUtils.js'
+    import PaidRegistration from './model/paidRegistration.model.js'
+    assert.equal(stripeDemoMode, true)
+    assert.equal(PaidRegistration.collection.name, 'demo_paid_registrations')
+  `], {
+    encoding: "utf8",
+    env: { ...process.env, STRIPE_DEMO_MODE: "true", STRIPE_DEMO_SECRET_KEY: "sk_test_localverification" },
+  })
+  assert.equal(result.status, 0, result.stderr)
 })

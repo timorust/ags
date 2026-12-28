@@ -9,4 +9,6 @@ const paidRegistrationSchema = new mongoose.Schema({
   liveMode: { type: Boolean, required: true },
 }, { timestamps: { createdAt: true, updatedAt: false } })
 
-export default mongoose.model("PaidRegistration", paidRegistrationSchema)
+const collection = process.env.STRIPE_DEMO_MODE === "true" ? "demo_paid_registrations" : undefined
+
+export default mongoose.model("PaidRegistration", paidRegistrationSchema, collection)
