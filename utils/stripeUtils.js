@@ -1,7 +1,14 @@
 import { v4 as uuidv4 } from "uuid"
 import Stripe from "stripe"
 
-const stripe = new Stripe(process.env.REACT_STRIPE_SECRET_KEY);
+const stripeKey = process.env.REACT_STRIPE_SECRET_KEY
+export const stripeDemoMode = process.env.STRIPE_DEMO_MODE === "true"
+
+if (stripeDemoMode && !/^(sk|rk)_test_/.test(stripeKey || "")) {
+  throw new Error("Stripe demo mode requires a Stripe Sandbox key")
+}
+
+const stripe = new Stripe(stripeKey)
 
 export const createStripePayment = async (product, token) => {
   try {

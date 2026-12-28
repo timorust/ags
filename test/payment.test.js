@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { spawnSync } from "node:child_process"
 import Stripe from "stripe"
 
 process.env.REACT_STRIPE_SECRET_KEY = "sk_test_localverification"
@@ -85,4 +86,13 @@ test("reject invalid conference IDs before creating a session", async () => {
   const res = response()
   await processPayment({ body: { conferenceId: "invalid" } }, res)
   assert.equal(res.statusCode, 400)
+})
+
+test("Stripe demo mode refuses a live key", () => {
+  const result = spawnSync(process.execPath, ["--input-type=module", "-e", "await import('./utils/stripeUtils.js')"], {
+    encoding: "utf8",
+    env: { ...process.env, STRIPE_DEMO_MODE: "true", REACT_STRIPE_SECRET_KEY: "invalid_demo_key" },
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /Stripe demo mode requires a Stripe Sandbox key/)
 })

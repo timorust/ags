@@ -4,12 +4,13 @@ import { isObjectIdOrHexString } from "mongoose"
 import {
   createCheckoutSession,
   retrieveCheckoutSession,
+  stripeDemoMode,
   verifyCheckoutEvent,
 } from "../utils/stripeUtils.js"
 
 const isConferencePayment = session => {
   const conferenceId = session.metadata?.conferenceId
-  return isObjectIdOrHexString(conferenceId) &&
+  return (!stripeDemoMode || session.livemode === false) && isObjectIdOrHexString(conferenceId) &&
     session.client_reference_id === conferenceId && session.mode === "payment"
 }
 

@@ -71,6 +71,7 @@ const Cards = ({ item }) => {
             <StripeButton
               conferenceId={item._id}
               price={item.price}
+              demo={item.paymentDemo === true}
             />
           )}
         </div>
@@ -89,6 +90,7 @@ Cards.propTypes = {
     price: PropTypes.number.isRequired,
     url: PropTypes.string.isRequired,
     paymentEnabled: PropTypes.bool,
+    paymentDemo: PropTypes.bool,
   }).isRequired,
 }
 

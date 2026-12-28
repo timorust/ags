@@ -2,7 +2,7 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 
-const StripeButton = ({ conferenceId, price }) => {
+const StripeButton = ({ conferenceId, price, demo }) => {
         const { t } = useTranslation()
         const [isLoading, setIsLoading] = useState(false)
 
@@ -56,7 +56,9 @@ const StripeButton = ({ conferenceId, price }) => {
                 >
                         {isLoading
                                 ? t('Loading...')
-                                : `${t('Buy now')} $${price}`}
+                                : demo
+                                  ? `${t('Demo payment')} · $${price}`
+                                  : `${t('Buy now')} $${price}`}
                 </button>
         )
 }
@@ -64,6 +66,7 @@ const StripeButton = ({ conferenceId, price }) => {
 StripeButton.propTypes = {
         conferenceId: PropTypes.string.isRequired,
         price: PropTypes.number.isRequired,
+        demo: PropTypes.bool.isRequired,
 }
 
 export default StripeButton
