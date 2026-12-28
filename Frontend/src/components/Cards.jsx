@@ -6,6 +6,7 @@ import StripeButton from './StripeButton'
 const Cards = ({ item }) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const paymentEnabled = item.paymentEnabled === true
 
   const handleClick = () => {
     navigate('/registration')
@@ -57,7 +58,13 @@ const Cards = ({ item }) => {
             {t('Visit Link')}
           </a>
 
-          {item.category === 'Free' && item.paymentEnabled !== true && (
+          {paymentEnabled ? (
+            <StripeButton
+              conferenceId={item._id}
+              price={item.price}
+              demo={item.paymentDemo === true}
+            />
+          ) : item.category === 'Free' && (
             <button
               type='button'
               className='border-2 bg-green-500 text-white px-3 py-2 rounded-md hover:bg-green-700 duration-300 cursor-pointer'
@@ -67,13 +74,6 @@ const Cards = ({ item }) => {
             </button>
           )}
 
-          {item.paymentEnabled === true && (
-            <StripeButton
-              conferenceId={item._id}
-              price={item.price}
-              demo={item.paymentDemo === true}
-            />
-          )}
         </div>
       </div>
     </div>
