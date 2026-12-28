@@ -9,6 +9,8 @@ const statusStyles = {
                 'border-yellow-300 bg-yellow-50 text-yellow-800 dark:border-yellow-700 dark:bg-slate-900 dark:text-yellow-300',
         paid:
                 'border-green-300 bg-green-50 text-green-800 dark:border-green-700 dark:bg-slate-900 dark:text-green-300',
+        registered:
+                'border-green-300 bg-green-50 text-green-800 dark:border-green-700 dark:bg-slate-900 dark:text-green-300',
         unpaid:
                 'border-yellow-300 bg-yellow-50 text-yellow-800 dark:border-yellow-700 dark:bg-slate-900 dark:text-yellow-300',
         cancelled:
@@ -25,6 +27,10 @@ const statusContent = {
         paid: {
                 title: 'Payment successful',
                 message: 'Your payment has been verified. Thank you!',
+        },
+        registered: {
+                title: 'Registration confirmed',
+                message: 'Your payment has been verified and your conference registration is complete.',
         },
         unpaid: {
                 title: 'Payment not completed',
@@ -72,9 +78,11 @@ function Meetings() {
                                 }
 
                                 if (!controller.signal.aborted) {
-                                        setPaymentStatus(
-                                                data.paid === true ? 'paid' : 'unpaid'
-                                        )
+                                        if (data.registered === true) {
+                                                setPaymentStatus('registered')
+                                        } else {
+                                                setPaymentStatus(data.paid === true ? 'paid' : 'unpaid')
+                                        }
                                 }
                         } catch (error) {
                                 if (!controller.signal.aborted) {
@@ -119,7 +127,7 @@ function Meetings() {
                                                         >
                                                                 {visibleStatus === 'checking' ? (
                                                                         <span className='h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent' />
-                                                                ) : visibleStatus === 'paid' ? (
+                                                        ) : ['paid', 'registered'].includes(visibleStatus) ? (
                                                                         <svg
                                                                                 viewBox='0 0 24 24'
                                                                                 fill='none'

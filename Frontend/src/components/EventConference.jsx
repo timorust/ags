@@ -1,19 +1,35 @@
 import Slider from 'react-slick';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Cards from './Cards';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { useTranslation } from 'react-i18next'
 
+const localConferenceId = '676bace0326a947b99e7b610';
+
 function EventConference() {
 
   const { t } = useTranslation()
+  const [localConference, setLocalConference] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/conference', { signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to load conferences');
+        return response.json();
+      })
+      .then(items => setLocalConference(items.find(item => item._id === localConferenceId)))
+      .catch(error => {
+        if (!controller.signal.aborted) console.error(error);
+      });
+    return () => controller.abort();
+  }, []);
   const [conference] = useState([
     {
       id: 1,
       image: '/meeting10.png', // Replace with your local or hosted image URLs
       name: t('VIText'),
-      category: 'Free',
+      category: 'active',
       title: 'March 15, 2025',
       price: 0,
       url: 'https://youtu.be/kbKvlHWicKo',
@@ -114,7 +130,7 @@ function EventConference() {
               {conference.map((item) => (
                 <div className="px-2" key={item.id}>
                   <div className="flex justify-center">
-                    <Cards item={item} />
+                    <Cards item={item.id === 1 && localConference ? localConference : item} />
                   </div>
                 </div>
               ))}

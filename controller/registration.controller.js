@@ -1,8 +1,14 @@
 import Registration from "../model/registration.model.js";
+import Conference from "../model/conference.model.js";
 import { sendRegistrationEmail } from "../utils/email.js";
+
+const legacyRegistrationConferenceId = "676bace0326a947b99e7b610";
 
 export const createRegistration = async (req, res) => {
     try {
+        if (await Conference.exists({ _id: legacyRegistrationConferenceId, paymentEnabled: true })) {
+            return res.status(409).json({ error: "This conference requires payment" });
+        }
         const { firstName, lastName, phone, age, lecture, email, identityCard, finCode } = req.body;
         if (!firstName || !lastName || !phone || !age || !lecture || !email || !identityCard || !finCode) {
             return res.status(400).json({ error: "All fields are required" });

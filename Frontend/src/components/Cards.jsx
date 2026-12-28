@@ -57,7 +57,7 @@ const Cards = ({ item }) => {
             {t('Visit Link')}
           </a>
 
-          {item.category === 'Free' && (
+          {item.category === 'Free' && item.paymentEnabled !== true && (
             <button
               type='button'
               className='border-2 bg-green-500 text-white px-3 py-2 rounded-md hover:bg-green-700 duration-300 cursor-pointer'

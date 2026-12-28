@@ -4,10 +4,12 @@ import Navbar from './Navbar'
 import Footer from './Footer'
 // import CountdownTimer from './CountdownTimer'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 function RegisterLecture() {
 
 	const { t } = useTranslation()
+	const navigate = useNavigate()
 
 	const [formData, setFormData] = useState({
 		firstName: '',
@@ -43,6 +45,10 @@ function RegisterLecture() {
 			setIsRegistered(true)
 			setErrorMessage('')
 		} catch (error) {
+			if (error.response?.status === 409) {
+				navigate('/meeting')
+				return
+			}
 			console.error(
 				'Error during registration:',
 				error.response || error.message
