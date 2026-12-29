@@ -1,0 +1,47 @@
+export const externalConferences = [
+    {
+        _id: "anzgs-2025",
+        name: "Australian and New Zealand Glaucoma Society Congress (ANZGS 2025)",
+        title: "Second event to explore new opportunities.",
+        image: "https://anzgsconference.com/wp-content/uploads/2024/07/rananz.jpg",
+        url: "https://anzgsconference.com/",
+        price: 0,
+    },
+    {
+        _id: "american-ags-2025",
+        name: "American Glaucoma Society Annual Meeting (AGS 2025)",
+        title: "Location: Washington, DC, USA",
+        image: "https://higherlogicdownload.s3.amazonaws.com/AMERICANGLAUCOMASOCIETY/9f15f56c-64ed-4e90-ab3e-9bc3fb0c245e/UploadedImages/AGS-2025-Banner-1200x450_4x.png",
+        url: "https://www.americanglaucomasociety.net/meetings-events/annual-meeting",
+        price: 99,
+    },
+    {
+        _id: "seg-2025",
+        name: "Congress of the Spanish Society of Glaucoma (SEG 2025)",
+        title: "Dates: 6 March - 8 March 2025",
+        image: "https://www.sociedadglaucoma.com/wp-content/uploads/2025/01/cartel-seg-2025.jpg",
+        url: "https://www.sociedadglaucoma.com/",
+        price: 0,
+    },
+    {
+        _id: "ascrs-glaucoma-day-2025",
+        name: "ASCRS Glaucoma Day",
+        title: "Apr 25, 2025  Los Angeles, CA",
+        image: "https://subspecialtyday.ascrs.org/-/media/all-annual-meetings/am-2024/am2024-images/2024-gd-hero.jpeg?cx=0.75&cy=0.44&cw=767&ch=767&hash=0ED3FEB8D9C021692101BCB147ACFD17",
+        url: "https://subspecialtyday.ascrs.org/glaucoma-day",
+        price: 0,
+    },
+    {
+        _id: "wgc-2025",
+        name: "World Glaucoma Congress (WGC 2025)",
+        title: "Dates: 25 June - 28 June 2025",
+        image: "/meeting9.jpg",
+        url: "https://worldglaucomacongress.org",
+        price: 150,
+    },
+].map(item => ({
+    ...item,
+    category: "External",
+    paymentEnabled: false,
+    freeRegistrationAvailable: false,
+}))

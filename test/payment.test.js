@@ -73,13 +73,17 @@ test("only a signed, paid Checkout Session registers an attendee once", async t 
 })
 
 test("prevent free registration while the conference requires payment", async t => {
-  t.mock.method(Conference, "exists", async query => {
-    assert.deepEqual(query, { _id: conferenceId, paymentEnabled: true })
-    return { _id: conferenceId }
+  t.mock.method(Conference, "find", query => {
+    assert.deepEqual(query, { category: "Free", paymentEnabled: { $ne: true } })
+    return { select: () => ({ lean: async () => [] }) }
   })
   const res = response()
-  await createRegistration({ body: {} }, res)
+  await createRegistration({ body: {
+    conferenceId, firstName: "Test", lastName: "Attendee", age: 40, phone: "00000000",
+    lecture: "3", email: "test@example.invalid", identityCard: "test-id", finCode: "test-code",
+  } }, res)
   assert.equal(res.statusCode, 409)
+  assert.equal(res.body.code, "REGISTRATION_CLOSED")
 })
 
 test("reject invalid conference IDs before creating a session", async () => {

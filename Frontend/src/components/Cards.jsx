@@ -1,16 +1,13 @@
 import PropTypes from 'prop-types'
-import { useNavigate } from 'react-router-dom'
+import { createSearchParams, Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import StripeButton from './StripeButton'
 
 const Cards = ({ item }) => {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const paymentEnabled = item.paymentEnabled === true
-
-  const handleClick = () => {
-    navigate('/registration')
-  }
+  const name = item.name ? t(item.name) : ''
+  const title = item.title ? t(item.title) : ''
 
   const truncateText = (text, maxLength) => {
     return text.length > maxLength
@@ -25,7 +22,7 @@ const Cards = ({ item }) => {
         <a href={item.url} target='_blank' rel='noopener noreferrer'>
           <img
             src={item.image}
-            alt={item.name}
+            alt={name}
             className='w-full h-full object-cover rounded-t-lg'
           />
         </a>
@@ -35,16 +32,16 @@ const Cards = ({ item }) => {
       <div className='card-body'>
         <h6
           className='card-title text-lg sm:text-xl whitespace-normal break-words max-w-full overflow-hidden text-ellipsis'
-          title={t(item.name)}
+          title={name}
         >
-          {truncateText(t(item.name), 30)}
+          {truncateText(name, 30)}
         </h6>
 
         <p
           className='text-sm sm:text-base whitespace-normal break-words max-w-full overflow-hidden text-ellipsis'
-          title={item.title}
+          title={title}
         >
-          {truncateText(item.title, 50)}
+          {truncateText(title, 50)}
         </p>
 
         {/* פעולות הכרטיס */}
@@ -64,14 +61,13 @@ const Cards = ({ item }) => {
               price={item.price}
               demo={item.paymentDemo === true}
             />
-          ) : item.category === 'Free' && (
-            <button
-              type='button'
+          ) : item.freeRegistrationAvailable === true && (
+            <Link
+              to={{ pathname: '/registration', search: `?${createSearchParams({ conferenceId: item._id })}` }}
               className='border-2 bg-green-500 text-white px-3 py-2 rounded-md hover:bg-green-700 duration-300 cursor-pointer'
-              onClick={handleClick}
             >
               {t('Register')}
-            </button>
+            </Link>
           )}
 
         </div>
@@ -91,6 +87,7 @@ Cards.propTypes = {
     url: PropTypes.string.isRequired,
     paymentEnabled: PropTypes.bool,
     paymentDemo: PropTypes.bool,
+    freeRegistrationAvailable: PropTypes.bool,
   }).isRequired,
 }
 
