@@ -5,15 +5,15 @@ function Banner() {
 	const { t } = useTranslation()
 	return (
 		<>
-			<div className='max-w-screen-2xl container mx-auto md:px-20 px-6 flex flex-col md:flex-row my-10 pt-16'>
-				<div className='w-full order-2 md:order-1 md:w-1/2 mt-12 md:mt-36'>
+			<div className='max-w-screen-2xl container mx-auto flex flex-col gap-8 px-6 pt-24 pb-10 md:flex-row md:items-center md:px-20'>
+				<div className='order-2 min-w-0 md:order-1 md:w-1/2'>
 					<div className='space-y-8'>
 						<h1 className='text-2xl md:text-4xl font-bold'>
-						<span className='text-yellow-500'>{t('Azerbaijan Glaucoma Society')}</span>
+							<span className='text-yellow-800 dark:text-yellow-400'>{t('Azerbaijan Glaucoma Society')}</span>
 							
 						</h1>
 
-						<p className="text-base md:text-lg text-justify leading-relaxed tracking-normal text-gray-500 dark:text-gray-300 font-light">
+						<p className='text-base leading-relaxed text-slate-700 dark:text-slate-200 md:text-lg'>
 							{t('Description')}
 						</p>
 
@@ -105,11 +105,11 @@ function Banner() {
 					</div>
 
 				</div>
-				<div className='order-1 w-full mt-8 md:w-1/2 flex justify-center md:justify-start overflow-hidden mr-10 ml-10 pt-10 pb-10 pr-10 sm:mr-8'>
+				<div className='order-1 flex min-w-0 justify-center overflow-hidden md:order-2 md:w-1/2'>
 					<img
 						src={banner}
-						alt='Banner'
-						className='w-[90%] max-w-[450px] md:w-[550px] md:h-[460px] md:ml-12 object-contain rounded-lg animate-slideIn transition-transform duration-1000 ease-in-out'
+						alt=''
+						className='w-full max-w-[450px] object-contain motion-safe:animate-slideIn'
 					/>
 				</div>
 			</div>

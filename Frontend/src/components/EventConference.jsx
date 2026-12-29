@@ -58,7 +58,7 @@ function EventConference() {
       <h2 className="font-semibold text-2xl md:text-3xl pb-4 text-yellow-500">
         {t('Glaucoma conferences')}
       </h2>
-      <div className="slider-container">
+      <div className="slider-container px-3 md:px-0">
         {status === 'loading' && <p role="status">{t('Loading conferences…')}</p>}
         {status === 'error' && <p role="status">{t('Conferences are unavailable. Try again later.')}</p>}
         {status === 'ready' && items.length === 0 && <p role="status">{t('No conferences are available.')}</p>}

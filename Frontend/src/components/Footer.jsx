@@ -6,8 +6,8 @@ function Footer() {
 	return (
 		<div>
 			<hr />
-			<footer className='footer footer-center p-10 text-base-content rounded dark:bg-slate-900 dark:text-white'>
-				<nav className="grid grid-flow-col gap-2 overflow-x-auto flex-nowrap">
+			<footer className='footer footer-center px-4 py-10 text-base-content rounded dark:bg-slate-900 dark:text-white sm:px-10'>
+				<nav className='!flex max-w-full flex-wrap justify-center gap-x-3 gap-y-2'>
 					<NavLink
 						to="/"
 						className={({ isActive }) =>
