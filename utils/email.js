@@ -23,8 +23,12 @@ const transporter = nodemailer.createTransport({
 	},
 })
 
+const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
+	'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[character])
+
 export const sendRegistrationEmail = async (registrationData) => {
-	const { firstName, lastName, phone, age, lecture, email, identityCard, finCode } = registrationData
+	const { firstName, lastName, phone, lecture, email, conferenceName } = registrationData
 
 	const htmlMessage = `
 		<!DOCTYPE html>
@@ -64,26 +68,22 @@ export const sendRegistrationEmail = async (registrationData) => {
 		</head>
 		<body>
 			<div class="container">
-				<h2>🎉AGC-2025 Registration</h2>
-				<p><strong>Name:</strong> ${firstName} ${lastName}</p>
-				<p><strong>Experience years:</strong> ${lecture}</p>
-				<p><strong>Phone:</strong> ${phone}</p>
-				<p><strong>Email:</strong> ${email}</p>
+				<h2>${escapeHtml(conferenceName || 'Conference registration')}</h2>
+				<p><strong>Name:</strong> ${escapeHtml(firstName)} ${escapeHtml(lastName)}</p>
+				<p><strong>Experience years:</strong> ${escapeHtml(lecture)}</p>
+				<p><strong>Phone:</strong> ${escapeHtml(phone)}</p>
+				<p><strong>Email:</strong> ${escapeHtml(email)}</p>
 				<hr>
 				<p>Siz konfrans üçün uğurla qeydiyyatdan keçmisiniz.
-                Hər hansı bir sualınız varsa, glaucomaaz@gmail.com ünvanında AGC-2025 konfransının təşkilatçısı ilə əlaqə saxlayın.
+                Hər hansı bir sualınız varsa, glaucomaaz@gmail.com ünvanında konfransın təşkilatçısı ilə əlaqə saxlayın.
 				</p>
-				<p>Azərbaycan Qlaukomatoloqlarının VI Konfransının elmi proqramına verdiyiniz dəyərli töhfəyə görə təşəkkür edirik.</p>
+				<p>Konfransın elmi proqramına verdiyiniz töhfəyə görə təşəkkür edirik.</p>
 				<p>Ən xoş arzularla,<br> Təşkilat Komitəsi</p>
 				<hr>
 				<p>You have successfully registered for the conference.
-                If you have any questions, please contact the AGC-2025 conference organizer at glaucomaaz@gmail.com.
+                If you have any questions, please contact the conference organizer at glaucomaaz@gmail.com.
 				</p>
-				<hr>
-				<p>You have successfully registered for the conference.<br>
-				If you have any questions, please contact the AGC-2025 conference organizer at glaucomaaz@gmail.com.
-				</p>
-				<p>Thank you for your valuable contribution to the scientific program of the VI Conference of Azerbaijan Glaucomatologists.</p>
+				<p>Thank you for your contribution to the conference program.</p>
 				<p>With best wishes,<br> Organizing Committee</p>
 			</div>
 		</body>

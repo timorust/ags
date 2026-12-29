@@ -1,15 +1,17 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
+import PropTypes from 'prop-types'
 import Navbar from './Navbar'
 import Footer from './Footer'
 // import CountdownTimer from './CountdownTimer'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 
-function RegisterLecture() {
+function RegisterLecture({ requestedConferenceId }) {
 
 	const { t } = useTranslation()
-	const navigate = useNavigate()
+	const [availability, setAvailability] = useState({ status: 'loading' })
+	const { conference } = availability
 
 	const [formData, setFormData] = useState({
 		firstName: '',
@@ -23,15 +25,24 @@ function RegisterLecture() {
 	})
 
 	const [isRegistered, setIsRegistered] = useState(false)
+	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [errorMessage, setErrorMessage] = useState('')
-	const dialogRef = useRef(null)
 
 	useEffect(() => {
-		// Make sure the dialog opens when an error message is set
-		if (errorMessage && dialogRef.current) {
-			dialogRef.current.showModal()
-		}
-	}, [errorMessage])
+		const controller = new AbortController()
+		axios.get('/conference', { signal: controller.signal })
+			.then(({ data }) => {
+				const selected = data.find(item => item.freeRegistrationAvailable === true)
+				const available = selected && (!requestedConferenceId || selected._id === requestedConferenceId)
+				if (!controller.signal.aborted) {
+					setAvailability(available ? { status: 'open', conference: selected } : { status: 'closed' })
+				}
+			})
+			.catch(() => {
+				if (!controller.signal.aborted) setAvailability({ status: 'error' })
+			})
+		return () => controller.abort()
+	}, [requestedConferenceId])
 
 	const handleChange = e => {
 		setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -39,25 +50,23 @@ function RegisterLecture() {
 
 	const handleSubmit = async e => {
 		e.preventDefault()
+		if (!conference || isSubmitting) return
+		setIsSubmitting(true)
+		setErrorMessage('')
 
 		try {
-			await axios.post('/registration', formData)
+			await axios.post('/registration', { ...formData, conferenceId: conference._id })
 			setIsRegistered(true)
-			setErrorMessage('')
 		} catch (error) {
-			if (error.response?.status === 409) {
-				navigate('/meeting')
-				return
-			}
-			console.error(
-				'Error during registration:',
-				error.response || error.message
-			)
-			if (error.response && error.response.data.error === 'You are already registered in the system') {
-				setErrorMessage(t('You are already registered in the system'))
+			const code = error.response?.data?.code
+			if (code === 'REGISTRATION_CLOSED') {
+				setAvailability({ status: 'closed' })
 			} else {
-				alert(t('Failed to register. Please try again.'))
+				setErrorMessage(code === 'ALREADY_REGISTERED'
+					? 'You are already registered for this conference.' : 'Failed to register. Please try again.')
 			}
+		} finally {
+			setIsSubmitting(false)
 		}
 	}
 
@@ -70,39 +79,17 @@ function RegisterLecture() {
 					<h1 className='text-2xl md:text-4xl'>
 						<span className='text-yellow-500'>{t('Conference registration')}!</span>
 					</h1>
+					{conference && <p className='mt-3 text-lg'>{t(conference.name)}</p>}
 				</div>
 
 
-				{/* Error message dialog */}
-				{errorMessage && (
-					<dialog ref={dialogRef} className="modal">
-						<div className="modal-box dark:bg-slate-900 dark:text-white">
-							{/* Button to close the modal */}
-							<button
-								className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2"
-								onClick={() => {
-									setErrorMessage('')
-									dialogRef.current.close()
-								}}
-							>
-								✕
-							</button>
-
-							{/* Error message */}
-							<p className="text-red-500">{errorMessage}</p>
-
-							{/* Close button */}
-							<button
-								className="mt-4 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-700 duration-200"
-								onClick={() => {
-									setErrorMessage('')
-									dialogRef.current.close()
-								}}
-							>
-								{t('Close')}
-							</button>
-						</div>
-					</dialog>
+				{!conference && (
+					<div className='mt-8 text-center'>
+						<p role='status'>{t(availability.status === 'loading' ? 'Checking registration availability…'
+							: availability.status === 'error' ? 'Unable to check registration. Please try again.'
+								: 'Registration is not open for this conference.')}</p>
+						{availability.status !== 'loading' && <Link to='/meeting' className='mt-3 inline-block underline'>{t('Events')}</Link>}
+					</div>
 				)}
 
 				{isRegistered ? (
@@ -112,7 +99,7 @@ function RegisterLecture() {
 						</h2>
 						<p>{t('We look forward to seeing you at the lecture')}.</p>
 					</div>
-				) : (
+				) : conference && (
 					<form onSubmit={handleSubmit} className='mt-12 max-w-lg mx-auto'>
 						<div className='mb-6'>
 							<label className='block text-left text-gray-700 dark:bg-slate-900 dark:text-green-300'>
@@ -240,8 +227,10 @@ function RegisterLecture() {
 
 
 
+						{errorMessage && <p role='alert' className='mb-4 text-red-600 dark:text-red-300'>{t(errorMessage)}</p>}
 						<button
 							type='submit'
+							disabled={isSubmitting}
 							className='w-full bg-green-500 text-white px-4 py-2 rounded-md'
 						>
 							{t('Register')}
@@ -254,4 +243,10 @@ function RegisterLecture() {
 	)
 }
 
-export default RegisterLecture
+RegisterLecture.propTypes = { requestedConferenceId: PropTypes.string }
+
+export default function RegisterForLecture() {
+	const [params] = useSearchParams()
+	const conferenceId = params.get('conferenceId')
+	return <RegisterLecture key={conferenceId || ''} requestedConferenceId={conferenceId} />
+}

@@ -53,8 +53,8 @@ export default function SiteSearch() {
   const conferenceEntries = conferenceData.items.map(item => ({
     to: `/meeting#${conferenceAnchor(item._id)}`,
     title: t(item.name),
-    description: item.title,
-    keywords: `${item.name} conference konfrans`,
+    description: item.title ? t(item.title) : '',
+    keywords: `${item.name} ${item.title || ''} conference konfrans`,
   }))
   const results = matchSiteContent([...pageEntries, ...conferenceEntries], query)
 
