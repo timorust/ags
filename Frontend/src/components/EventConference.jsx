@@ -1,4 +1,4 @@
-import Slider from 'react-slick';
+import slick from 'react-slick';
 import { useEffect, useState } from 'react';
 import Cards from './Cards';
 import 'slick-carousel/slick/slick.css';
@@ -6,6 +6,8 @@ import 'slick-carousel/slick/slick-theme.css';
 import { useTranslation } from 'react-i18next'
 
 const localConferenceId = '676bace0326a947b99e7b610';
+// react-slick's CommonJS export is wrapped by some bundlers.
+const Slider = typeof slick === 'function' ? slick : slick.default;
 
 function EventConference() {
 
