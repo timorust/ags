@@ -5,23 +5,21 @@ const VideoWithDescription = () => {
 	const { t } = useTranslation()
 	return (
 		<div className='max-w-screen-2xl container mx-auto md:px-20 px-4 mt-20 pt-16 dark:bg-slate-800 dark:text-white'>
-			<div className='flex flex-col md:flex-row items-center space-y-12 md:space-y-0 md:space-x-16 mb-5'>
-				<div className='flex-1 md:w-1/3 text-left mb-10 mr-10'>
-					<div className='aspect-w-16 aspect-h-9 rounded-lg overflow-hidden shadow-xl'>
+			<div className='mb-5 flex flex-col items-center gap-8 md:flex-row md:gap-12'>
+				<div className='w-full min-w-0 md:flex-1'>
+					<div className='aspect-video overflow-hidden rounded-lg shadow-xl'>
 						{/* שימוש בכתובת נכונה להטמעה */}
 						<iframe
-							className="w-full"
+							className='block h-full w-full'
 							src="https://www.youtube.com/embed/1VkN_jg82WA" 
 							title="YouTube video player"
-							frameborder="0"
 							allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-							allowfullscreen
-							style={{ height: "360px" }}
+							allowFullScreen
 						></iframe>
 					</div>
 				</div>
 
-				<div className="flex-1 md:w-1/3 text-justify">
+				<div className='w-full min-w-0 md:flex-1'>
 					<h3 className="font-semibold text-2xl md:text-3xl pb-4">
 						<span className="text-blue-500">{t('Our call to fight glaucoma')}</span>
 					</h3>
