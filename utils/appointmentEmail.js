@@ -14,6 +14,7 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
 })[character])
 const maxAttempts = 3
 const claimTimeoutMs = 10 * 60 * 1000
+const emailAddress = /^[^\s@,;<>"()\\]+@[^\s@,;<>"()\\]+$/
 
 export function buildAppointmentEmail(slot, notification, doctor, email, from) {
     const [english, azeri] = titles[notification.type]
@@ -77,7 +78,7 @@ export async function deliverNextAppointmentEmail(transporter, from) {
             User.findById(event.userId).select("email").lean(),
             DoctorProfile.findById(slot.doctorId).select("displayName clinic city").lean(),
         ])
-        if (!doctor || !patient?.email || !/^[^\s@,;<>"()\\]+@[^\s@,;<>"()\\]+$/.test(patient.email)) {
+        if (!doctor || !patient?.email || !emailAddress.test(patient.email)) {
             result = { state: "failed" }
         } else {
             const message = await transporter.sendMail(buildAppointmentEmail(slot, event, doctor, patient.email, from))
@@ -93,7 +94,12 @@ export async function deliverNextAppointmentEmail(transporter, from) {
 
 export function startAppointmentEmails() {
     if (process.env.APPOINTMENT_EMAILS_ENABLED !== "true") return
-    const { EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS } = process.env
+    const { EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS, APPOINTMENT_EMAIL_FROM } = process.env
+    const from = APPOINTMENT_EMAIL_FROM?.trim() || EMAIL_USER?.trim()
+    if (!from || !emailAddress.test(from)) {
+        console.error("Appointment emails require a valid sender address in APPOINTMENT_EMAIL_FROM")
+        return
+    }
     const transport = nodemailer.createTransport({
         host: EMAIL_HOST, port: Number(EMAIL_PORT), secure: Number(EMAIL_PORT) === 465,
         auth: { user: EMAIL_USER, pass: EMAIL_PASS },
@@ -104,7 +110,7 @@ export function startAppointmentEmails() {
         if (active) return
         active = true
         try {
-            await deliverNextAppointmentEmail(transport, EMAIL_USER)
+            await deliverNextAppointmentEmail(transport, from)
         } catch (error) {
             console.error("Appointment email delivery worker failed", error.name)
         } finally {

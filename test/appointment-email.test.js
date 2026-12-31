@@ -1,9 +1,10 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import nodemailer from "nodemailer"
 import AppointmentSlot from "../model/appointmentSlot.model.js"
 import DoctorProfile from "../model/doctorProfile.model.js"
 import User from "../model/user.model.js"
-import { buildAppointmentEmail, deliverNextAppointmentEmail } from "../utils/appointmentEmail.js"
+import { buildAppointmentEmail, deliverNextAppointmentEmail, startAppointmentEmails } from "../utils/appointmentEmail.js"
 
 const doctor = { displayName: "Dr. Example <Clinic>", clinic: "Example Clinic", city: "Baku" }
 const slot = { _id: "676bace0326a947b99e7b610", doctorId: "676bace0326a947b99e7b611", startsAt: new Date("2027-01-02T05:30:00Z") }
@@ -33,6 +34,52 @@ function mockQueue(t, claimed = true) {
     })
     return updates
 }
+
+function mockMailSettings(t, { username, sender }) {
+    const settings = { APPOINTMENT_EMAILS_ENABLED: "true", EMAIL_USER: username, APPOINTMENT_EMAIL_FROM: sender }
+    for (const [key, value] of Object.entries(settings)) {
+        const previous = process.env[key]
+        t.after(() => {
+            if (previous === undefined) delete process.env[key]
+            else process.env[key] = previous
+        })
+        if (value === undefined) delete process.env[key]
+        else process.env[key] = value
+    }
+}
+
+for (const [title, username, sender, expected] of [
+    ["uses the configured sender with a separate SMTP username", "sandbox-account", "appointments@example.invalid", "appointments@example.invalid"],
+    ["uses an existing email-based SMTP username when no sender is configured", "legacy@example.invalid", undefined, "legacy@example.invalid"],
+]) {
+    test(`the appointment email worker ${title}`, { timeout: 2000 }, async t => {
+        mockMailSettings(t, { username, sender })
+        const updates = mockQueue(t)
+        t.mock.method(globalThis, "setInterval", () => ({ unref() {} }))
+        const sendMail = t.mock.fn(async () => ({ accepted: [inbox] }))
+        const createTransport = t.mock.method(nodemailer, "createTransport", () => ({ sendMail }))
+
+        startAppointmentEmails()
+        await new Promise(resolve => setImmediate(resolve))
+
+        assert.equal(createTransport.mock.calls[0].arguments[0].auth.user, username)
+        assert.equal(sendMail.mock.calls[0].arguments[0].from, expected)
+        assert.equal(updates[1]["notifications.$.state"], "sent")
+    })
+}
+
+test("an invalid sender leaves the queue untouched", t => {
+    mockMailSettings(t, { username: "sandbox-account" })
+    const createTransport = t.mock.method(nodemailer, "createTransport", () => ({}))
+    const findPending = t.mock.method(AppointmentSlot, "findOne", () => {})
+    const logError = t.mock.method(console, "error", () => {})
+
+    startAppointmentEmails()
+
+    assert.equal(createTransport.mock.callCount(), 0)
+    assert.equal(findPending.mock.callCount(), 0)
+    assert.match(logError.mock.calls[0].arguments[0], /APPOINTMENT_EMAIL_FROM/)
+})
 
 test("a worker that lost the claim does not call SMTP", async t => {
     mockQueue(t, false)
