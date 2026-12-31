@@ -12,6 +12,7 @@ import SiteSearchForm from './SiteSearchForm'
 const navigation = [
   { to: '/', label: 'Home' },
   { to: '/meeting', label: 'Events' },
+  { to: '/doctors', label: 'Book an appointment' },
   { to: '/about', label: 'About' },
   { to: '/media', label: 'Media' },
   { to: '/registration', label: 'Join' },

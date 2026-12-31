@@ -11,6 +11,11 @@ import RegisterLecture from './components/RegisterForLecture'
 import DataTable from './components/DataTable'
 import VideoMeeting from './components/VideoMeeting'
 import SiteSearch from './components/SiteSearch'
+import Doctors from './components/Doctors'
+import DoctorReview from './components/DoctorReview'
+import DoctorCalendar from './components/DoctorCalendar'
+import BookAppointment from './components/BookAppointment'
+import MyAppointments from './components/MyAppointments'
 
 function App() {
 	const [authUser] = useAuth()
@@ -37,6 +42,11 @@ function App() {
 					/>
 					<Route path='/meeting' element={<Meetings />} />
 					<Route path='/search' element={<SiteSearch />} />
+					<Route path='/doctors' element={<Doctors />} />
+					<Route path='/doctors/review' element={<DoctorReview />} />
+					<Route path='/doctors/:doctorId/calendar' element={<DoctorCalendar />} />
+					<Route path='/doctors/:doctorId/appointments' element={<BookAppointment />} />
+					<Route path='/my-appointments' element={<MyAppointments />} />
 					{/* <Route path='/contact' element={<SendEmail />} /> */}
 					<Route path='/about' element={<About />} />
 				</Routes>

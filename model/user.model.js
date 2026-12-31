@@ -14,6 +14,11 @@ const userSchema = mongoose.Schema({
         type: String,
         required: true,
     },
+    appointmentCode: {
+        type: new mongoose.Schema({ digest: String, expiresAt: Date }, { _id: false }),
+        select: false,
+    },
 });
+userSchema.index({ "appointmentCode.digest": 1 }, { unique: true, sparse: true });
 const User = mongoose.model("User", userSchema);
 export default User;

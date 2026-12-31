@@ -1,6 +1,7 @@
 import express from "express"
 import mongoose from "mongoose"
 import conferenceRoute from "./route/conference.route.js"
+import doctorRoute from "./route/doctor.route.js"
 import registrationRoute from "./route/registration.route.js"
 import userRoute from "./route/user.route.js"
 import path from "path"
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'url'
 import cors from "cors"
 import paymentRoutes from "./route/payment.route.js"
 import { handleStripeWebhook } from "./controller/payment.controller.js"
+import { startAppointmentEmails } from "./utils/appointmentEmail.js"
 
 // Resolving dirname for ES Module
 const __filename = fileURLToPath(import.meta.url)
@@ -52,6 +54,7 @@ app.use("/", conferenceRoute)
 app.use("/registration", registrationRoute)
 app.use("/user", userRoute)
 app.use("/payment", paymentRoutes)
+app.use("/api/doctors", doctorRoute)
 
 // Use the frontend app
 app.use(express.static(path.join(__dirname, "Frontend", "dist")))
@@ -73,6 +76,7 @@ app.use((req, res, next) => {
 
 // Connect to MongoDB before accepting requests
 await connectToDb()
+startAppointmentEmails()
 
 app.listen(PORT, () => {
     console.log(`Server is listening on port ${PORT}`)
